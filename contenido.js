@@ -145,6 +145,18 @@ const DIAS = {
     },
   },
 
+  10: {
+    emoji: "⛸️",
+    titulo: "Cita del domingo",
+    vale: "Una cita conmigo el domingo 13 ✨",
+    texto:
+      "El plan:\n\n" +
+      "⛸️ Patinaje sobre hielo (prometo agarrarte si te caes… o caernos juntos)\n" +
+      "🍽️ Cenita en algún sitio rico\n" +
+      "🎄 Paseo por Valencia para ver las luces de Navidad\n\n" +
+      "Tú solo tienes que venir guapa, aunque eso ya lo eres siempre.",
+  },
+
   /* ---------- PLANTILLA (copia, pega y cambia el número) ----------
 
   4: {
