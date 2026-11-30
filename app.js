@@ -220,6 +220,8 @@
 
     if (d.premio) c.append(construirPremio(dia, d.premio));
 
+    if (d.poema) c.append(construirPoema(d.poema));
+
     if (d.vale) {
       c.append(el("div", { class: "vale" },
         el("small", { text: "Vale por" }),
@@ -651,6 +653,49 @@
         el("p", { class: "medalla-pista", text: "Toca la medalla para otra frase" })),
     );
     abrirModal(f);
+  }
+
+  // ---------- Poema (noche, luna y azahar) ----------
+  function construirPoema(poema) {
+    const caja = el("div", { class: "poema" },
+      el("div", { class: "poema-luna", "aria-hidden": "true" }));
+
+    for (let i = 0; i < 9; i++) {
+      caja.append(el("span", {
+        class: "azahar",
+        "aria-hidden": "true",
+        text: "✿",
+        style:
+          `left:${(i * 11 + 4) % 100}%;animation-duration:${9 + (i % 4) * 2}s;` +
+          `animation-delay:${-i * 1.7}s;font-size:${10 + (i % 3) * 3}px`,
+      }));
+    }
+
+    if (poema.titulo) caja.append(el("h3", { class: "poema-titulo", text: poema.titulo }));
+
+    let n = 0;
+    for (const estrofa of poema.estrofas || []) {
+      const e = el("div", { class: "estrofa" });
+      for (const verso of estrofa) {
+        e.append(el("span", {
+          class: "verso",
+          text: verso,
+          style: `animation-delay:${0.4 + n * 0.55}s`,
+        }));
+        n++;
+      }
+      caja.append(e);
+      n += 1; // pausa entre estrofas
+    }
+
+    if (poema.firma) {
+      caja.append(el("p", {
+        class: "poema-firma verso",
+        text: `— ${poema.firma}`,
+        style: `animation-delay:${0.6 + n * 0.55}s`,
+      }));
+    }
+    return caja;
   }
 
   // ---------- Carta dentro de un sobre ----------

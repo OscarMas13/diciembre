@@ -157,6 +157,39 @@ const DIAS = {
       "Tú solo tienes que venir guapa, aunque eso ya lo eres siempre.",
   },
 
+  11: {
+    emoji: "🌙",
+    titulo: "Un poema para ti",
+    texto:
+      "¿Te acuerdas de que te conté que, cuando dimos a Lorca en clase, me animé a escribir poemas? " +
+      "He desempolvado uno de entonces.\n\n" +
+      "Lo escribí hace años, pero ahora sé para quién era.",
+    poema: {
+      titulo: "Romance de la luna y el azahar",
+      estrofas: [
+        [
+          "Luna de naranjo amargo",
+          "se asoma por tu ventana,",
+          "quiere aprender de tus ojos",
+          "cómo se enciende la plata.",
+        ],
+        [
+          "¡Ay, amor, amor moreno,",
+          "de azahar y madrugada!",
+          "Los ríos van preguntando",
+          "por el rumor de tu falda.",
+        ],
+        [
+          "Yo traigo un caballo oscuro",
+          "galopando en la garganta,",
+          "y no se duerme, mi niña,",
+          "si tu nombre no lo calma.",
+        ],
+      ],
+      firma: "Tu gordito",
+    },
+  },
+
   12: {
     emoji: "🏅",
     titulo: "¡Tienes un premio!",
