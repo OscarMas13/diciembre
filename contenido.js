@@ -157,6 +157,37 @@ const DIAS = {
       "Tú solo tienes que venir guapa, aunque eso ya lo eres siempre.",
   },
 
+  12: {
+    emoji: "🏅",
+    titulo: "¡Tienes un premio!",
+    // la medalla se queda arriba en el calendario desde que abre este día
+    premio: {
+      premio: "Mejor Jugadora de Vóley del Mundo",
+      corto: "Mejor jugadora del mundo",
+      nombre: "mi xiquinina",
+      dorsal: 21,
+      posicion: "Líbero",
+      colores: ["#7b3fa0", "#e85d9e"], // morado y rosa
+      motivo: "no dejar que ningún balón toque el suelo… y por haber recogido también mi corazón",
+      mensaje:
+        "Hoy tienes partido, así que te lo doy justo a tiempo. " +
+        "Sal a la pista sabiendo que eres la mejor. ¡Mucha suerte, campeona! 💜💗\n\n" +
+        "Guarda tu medalla: a partir de ahora la tendrás siempre arriba en el calendario, " +
+        "para cuando necesites recordarlo.",
+      // frases que salen al tocar la medalla
+      frases: [
+        "Recuerda: eres la mejor jugadora de vóley del mundo 🏐",
+        "No hay balón que se te escape",
+        "La mejor líbero del mundo lleva el 21",
+        "Hoy también vas a romperla 💪",
+        "Tu fan número 1 siempre está contigo",
+        "Orgulloso de ti, dentro y fuera de la pista",
+        "Cada recepción tuya es una obra de arte",
+        "Ganes o pierdas, para mí siempre eres la campeona 💜",
+      ],
+    },
+  },
+
   /* ---------- PLANTILLA (copia, pega y cambia el número) ----------
 
   4: {

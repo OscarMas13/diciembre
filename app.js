@@ -159,6 +159,7 @@
     guardar();
     actualizarCasilla(b, dia);
     pintarTextos();
+    pintarVitrina();
     destellos(b);
     setTimeout(() => mostrarSorpresa(dia), 950);
   }
@@ -216,6 +217,8 @@
     if (d.puzzle) c.append(construirPuzzle(dia, d.puzzle));
 
     if (d.ramo) c.append(construirRamo(dia, d.ramo));
+
+    if (d.premio) c.append(construirPremio(dia, d.premio));
 
     if (d.vale) {
       c.append(el("div", { class: "vale" },
@@ -518,6 +521,138 @@
     return el("div", { class: "ramo-caja" }, dibujo, frase, info, mensaje);
   }
 
+  // ---------- Premios (medallas que se quedan en el calendario) ----------
+  let numMedalla = 0;
+  function dibujarMedalla(pr) {
+    const id = `medalla${++numMedalla}`;
+    const [c1, c2] = pr.colores || ["#7b3fa0", "#e85d9e"];
+    const texto = (txt, y, size, extra = {}) => {
+      const t = svg("text", { x: 100, y, "text-anchor": "middle", "font-size": size, ...extra });
+      t.textContent = txt;
+      return t;
+    };
+    const s = svg("svg", { viewBox: "0 0 200 260", class: "medalla", "aria-hidden": "true" },
+      svg("defs", {},
+        svg("radialGradient", { id: `${id}-oro`, cx: "35%", cy: "30%", r: "75%" },
+          svg("stop", { offset: "0", "stop-color": "#fff3c4" }),
+          svg("stop", { offset: ".45", "stop-color": "#f1c74e" }),
+          svg("stop", { offset: "1", "stop-color": "#b8862b" }))),
+      // cinta con los colores del equipo
+      svg("polygon", { points: "48,0 92,0 116,150 82,158", fill: c1 }),
+      svg("polygon", { points: "64,0 76,0 101,154 92,156", fill: c2 }),
+      svg("polygon", { points: "108,0 152,0 118,158 84,150", fill: c2 }),
+      svg("polygon", { points: "124,0 136,0 109,156 100,154", fill: c1 }),
+      // medalla
+      svg("circle", { cx: 100, cy: 190, r: 64, fill: `url(#${id}-oro)`, stroke: "#9c6f1f", "stroke-width": 3 }),
+      svg("circle", { cx: 100, cy: 190, r: 52, fill: "none", stroke: "#a87a25", "stroke-width": 2, "stroke-dasharray": "4 4" }),
+    );
+    if (pr.posicion) {
+      s.append(texto(pr.posicion.toUpperCase(), 163, 13,
+        { fill: "#6b4510", "font-weight": 800, "letter-spacing": 2, "font-family": "Nunito, sans-serif" }));
+    }
+    s.append(
+      texto(pr.dorsal != null ? String(pr.dorsal) : "★", 214, 58,
+        { fill: "#5a3a0c", "font-weight": 900, "font-family": "'Playfair Display', serif" }),
+      texto("★ ★ ★", 233, 12, { fill: "#6b4510" }),
+    );
+    return s;
+  }
+
+  function medallaColgada(pr) {
+    return el("div", { class: "medalla-colgada" },
+      el("div", { class: "medalla-balanceo" }, dibujarMedalla(pr)));
+  }
+
+  function construirPremio(dia, pr) {
+    const colgada = medallaColgada(pr);
+    const dorsal = [pr.dorsal != null ? `Dorsal ${pr.dorsal}` : "", pr.posicion || ""].filter(Boolean).join(" · ");
+    const diploma = el("div", { class: "diploma" },
+      el("small", { text: "Premio a la" }),
+      el("strong", { text: pr.premio || "Mejor Jugadora del Mundo" }),
+      el("p", {}, el("span", { text: "Concedido a: " }), el("b", { text: pr.nombre || CONFIG.nombre })),
+      dorsal ? el("p", { text: dorsal }) : null,
+      pr.motivo ? el("p", { class: "diploma-motivo", text: `Por ${pr.motivo}` }) : null,
+      el("p", { class: "diploma-firma", text: `Firmado: el jurado (${CONFIG.firma})` }),
+    );
+    const caja = el("div", { class: "premio-caja" }, colgada, diploma);
+    if (pr.mensaje) caja.append(el("p", { class: "texto", text: pr.mensaje }));
+    const boton = el("button", { class: "boton boton-oro", text: "🏅 Guardar mi medalla" });
+    boton.addEventListener("click", () => guardarMedalla(dia, pr, colgada));
+    caja.append(el("p", { class: "premio-boton" }, boton));
+    return caja;
+  }
+
+  function guardarMedalla(dia, pr, origen) {
+    const desde = origen.querySelector("svg").getBoundingClientRect();
+    cerrarSorpresa();
+    pintarVitrina();
+    const chip = document.querySelector(`.premio-chip[data-dia="${dia}"]`);
+    if (!chip || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    chip.classList.add("llegando");
+    const clon = dibujarMedalla(pr);
+    clon.classList.add("medalla-volando");
+    clon.style.cssText =
+      `left:${desde.left}px;top:${desde.top}px;width:${desde.width}px;height:${desde.height}px`;
+    document.body.append(clon);
+    scrollTo({ top: 0, behavior: "smooth" });
+
+    setTimeout(() => {
+      const hasta = chip.querySelector("svg").getBoundingClientRect();
+      const anim = clon.animate([
+        { transform: "translate(0, 0) scale(1)" },
+        { transform: `translate(${hasta.left - desde.left}px, ${hasta.top - desde.top}px) scale(${hasta.width / desde.width})` },
+      ], { duration: 900, easing: "cubic-bezier(.5, 0, .3, 1)", fill: "forwards" });
+      anim.onfinish = () => {
+        clon.remove();
+        chip.classList.remove("llegando");
+        chip.classList.add("pop");
+      };
+    }, 500);
+  }
+
+  function pintarVitrina() {
+    const v = $("#vitrina");
+    v.replaceChildren();
+    for (const [k, d] of Object.entries(DIAS)) {
+      const dia = Number(k);
+      if (!d.premio || !estaAbierto(dia)) continue;
+      const chip = el("button", { class: "premio-chip", "data-dia": dia, "aria-label": "Ver mi medalla" },
+        dibujarMedalla(d.premio),
+        el("span", { text: d.premio.corto || "Mi premio" }));
+      chip.addEventListener("click", () => verMedalla(d.premio));
+      v.append(chip);
+    }
+    v.hidden = v.children.length === 0;
+  }
+
+  let ultimaFrase = -1;
+  function verMedalla(pr) {
+    const frases = pr.frases && pr.frases.length ? pr.frases : ["Eres la mejor"];
+    const frase = el("p", { class: "medalla-frase" });
+    function otra() {
+      let i;
+      do { i = Math.floor(Math.random() * frases.length); }
+      while (frases.length > 1 && i === ultimaFrase);
+      ultimaFrase = i;
+      frase.textContent = frases[i];
+      frase.classList.remove("nueva");
+      void frase.offsetWidth;
+      frase.classList.add("nueva");
+    }
+    const colgada = medallaColgada(pr);
+    colgada.addEventListener("click", otra);
+    otra();
+    const f = document.createDocumentFragment();
+    f.append(
+      el("p", { class: "fecha", text: "Tu medalla" }),
+      el("h2", { id: "titulo-sorpresa", text: pr.premio || "Mi premio" }),
+      el("div", { class: "premio-caja" }, colgada, frase,
+        el("p", { class: "medalla-pista", text: "Toca la medalla para otra frase" })),
+    );
+    abrirModal(f);
+  }
+
   // ---------- Carta dentro de un sobre ----------
   function construirCarta(carta) {
     const hoja = el("div", { class: "carta" });
@@ -550,8 +685,12 @@
   }
 
   function mostrarSorpresa(dia) {
+    abrirModal(construirSorpresa(dia));
+  }
+
+  function abrirModal(fragmento) {
     const cont = $("#contenido");
-    cont.replaceChildren(construirSorpresa(dia));
+    cont.replaceChildren(fragmento);
     const modal = $("#modal");
     modal.hidden = false;
     modal.querySelector(".tarjeta").scrollTop = 0;
@@ -633,6 +772,7 @@
   const rejilla = $("#rejilla");
   ORDEN.forEach((dia, i) => rejilla.append(crearCasilla(dia, i)));
   pintarTextos();
+  pintarVitrina();
 
   // Para probar: ?hoy=2026-12-05&abrir=5 abre directamente esa casilla
   const abrir = parseInt(params.get("abrir"), 10);
