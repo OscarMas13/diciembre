@@ -221,6 +221,33 @@ const DIAS = {
     },
   },
 
+  13: {
+    emoji: "🎅",
+    titulo: "Mi lista para Papá Noel",
+    texto: "Este año he escrito mi carta a Papá Noel y he pensado que tenías que verla…",
+    lista: {
+      titulo: "Querido Papá Noel:",
+      intro: "Este año me he portado muy bien (casi siempre). Para estas Navidades te pido:",
+      items: [
+        "Ella",
+        "Ella",
+        "Más tiempo con ella",
+        "Ella, en pijama y con mantita",
+        "Uno de sus abrazos largos",
+        "Ella (otra vez, por si acaso)",
+        "Verla jugar con el 21",
+        "Sus besos (muchos)",
+        "Ella riéndose de mis tonterías",
+        "Ella. Ella. Ella.",
+      ],
+      cierre:
+        "Y si todo esto es mucho pedir… con ella me basta. " +
+        "Ya me la trajiste una vez: ¿puede quedarse para siempre?",
+      firma: "Tu gordito",
+      sello: "CONCEDIDO",
+    },
+  },
+
   /* ---------- PLANTILLA (copia, pega y cambia el número) ----------
 
   4: {

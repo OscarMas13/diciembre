@@ -1074,3 +1074,109 @@ main {
   .verso { animation: none; opacity: 1; }
   .azahar { display: none; }
 }
+
+/* ---------- Lista para Papá Noel ---------- */
+
+.pergamino { margin: 4px 0 18px; }
+.rollo {
+  position: relative;
+  z-index: 1;
+  height: 20px;
+  margin: 0 -6px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #e9d3a0 0%, #c9a866 45%, #a8874a 100%);
+  box-shadow: 0 3px 6px rgba(80, 50, 10, .35);
+}
+.pergamino-papel {
+  position: relative;
+  overflow: hidden;
+  max-height: 0;
+  padding: 0 22px;
+  color: #3b2a1a;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(255, 255, 255, .45), transparent 40%),
+    radial-gradient(circle at 85% 70%, rgba(170, 120, 50, .14), transparent 45%),
+    #f4e4bc;
+  box-shadow: inset 0 0 22px rgba(150, 105, 40, .3);
+  animation: desenrollar 2.2s cubic-bezier(.4, 0, .2, 1) .3s forwards;
+}
+@keyframes desenrollar {
+  from { max-height: 0; padding-top: 0; padding-bottom: 0; }
+  to { max-height: 1600px; padding-top: 18px; padding-bottom: 22px; }
+}
+.pergamino-titulo {
+  margin: 0 0 6px;
+  font-family: "Caveat", cursive;
+  font-weight: 700;
+  font-size: 2rem;
+  color: #a81f30;
+}
+.pergamino-intro {
+  margin: 0 0 10px;
+  font-family: "Caveat", cursive;
+  font-size: 1.35rem;
+  line-height: 1.3;
+}
+.pergamino-lista {
+  margin: 0 0 12px;
+  padding-left: 1.6em;
+  font-family: "Caveat", cursive;
+  font-size: 1.5rem;
+  line-height: 1.35;
+}
+.pergamino-lista li {
+  position: relative;
+  margin: 2px 0;
+  padding-left: 4px;
+  opacity: 0;
+  animation: verso .6s ease-out forwards;
+}
+.pergamino-lista li::marker { color: #a87a25; font-weight: 700; }
+.pergamino-cierre {
+  margin: 14px 0 8px;
+  font-family: "Caveat", cursive;
+  font-size: 1.4rem;
+  line-height: 1.3;
+}
+.pergamino-firma {
+  margin: 0 0 6px;
+  text-align: right;
+  font-family: "Caveat", cursive;
+  font-weight: 700;
+  font-size: 1.7rem;
+  color: #7d1431;
+}
+.aparece {
+  opacity: 0;
+  animation: verso .7s ease-out forwards;
+}
+.sello-concedido {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 8px 0 0 4px;
+  padding: 6px 14px;
+  color: #c0182d;
+  border: 3px solid #c0182d;
+  border-radius: 8px;
+  transform: rotate(-10deg);
+  opacity: 0;
+  animation: estampar .45s cubic-bezier(.3, 1.6, .5, 1) forwards;
+}
+.sello-concedido span {
+  font-family: "Nunito", sans-serif;
+  font-weight: 800;
+  font-size: 1.25rem;
+  letter-spacing: .16em;
+}
+.sello-concedido small { font-weight: 700; font-size: .8rem; }
+@keyframes estampar {
+  from { opacity: 0; transform: rotate(-10deg) scale(2.2); }
+  to { opacity: .9; transform: rotate(-10deg) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pergamino-papel { animation: none; max-height: none; padding: 18px 22px 22px; }
+  .pergamino-lista li, .aparece { animation: none; opacity: 1; }
+  .sello-concedido { animation: none; opacity: .9; }
+}

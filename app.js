@@ -222,6 +222,8 @@
 
     if (d.poema) c.append(construirPoema(d.poema));
 
+    if (d.lista) c.append(construirLista(d.lista));
+
     if (d.vale) {
       c.append(el("div", { class: "vale" },
         el("small", { text: "Vale por" }),
@@ -696,6 +698,34 @@
       }));
     }
     return caja;
+  }
+
+  // ---------- Lista para Papá Noel (pergamino) ----------
+  function construirLista(lista) {
+    const papel = el("div", { class: "pergamino-papel" });
+    if (lista.titulo) papel.append(el("p", { class: "pergamino-titulo", text: lista.titulo }));
+    if (lista.intro) papel.append(el("p", { class: "pergamino-intro", text: lista.intro }));
+
+    const ol = el("ol", { class: "pergamino-lista" });
+    const items = lista.items || [];
+    items.forEach((item, i) => {
+      ol.append(el("li", { style: `animation-delay:${1.2 + i * 0.45}s`, text: item }));
+    });
+    papel.append(ol);
+
+    const fin = 1.6 + items.length * 0.45;
+    if (lista.cierre) papel.append(el("p", { class: "pergamino-cierre aparece", text: lista.cierre, style: `animation-delay:${fin}s` }));
+    if (lista.firma) papel.append(el("p", { class: "pergamino-firma aparece", text: lista.firma, style: `animation-delay:${fin + 0.4}s` }));
+    if (lista.sello) {
+      papel.append(el("div", { class: "sello-concedido", style: `animation-delay:${fin + 1.2}s` },
+        el("span", { text: lista.sello }),
+        el("small", { text: "Papá Noel 🎅" })));
+    }
+
+    return el("div", { class: "pergamino" },
+      el("div", { class: "rollo", "aria-hidden": "true" }),
+      papel,
+      el("div", { class: "rollo", "aria-hidden": "true" }));
   }
 
   // ---------- Carta dentro de un sobre ----------
