@@ -227,7 +227,7 @@ const DIAS = {
     texto: "Este año he escrito mi carta a Papá Noel y he pensado que tenías que verla…",
     lista: {
       titulo: "Querido Papá Noel:",
-      intro: "Este año me he portado muy bien (casi siempre). Para estas Navidades te pido:",
+      intro: "Este año me he portado muy bien. Para estas Navidades te pido:",
       items: [
         "Ella",
         "Ella",
