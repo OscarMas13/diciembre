@@ -248,6 +248,18 @@ const DIAS = {
     },
   },
 
+  14: {
+    emoji: "🧩",
+    titulo: "Otro puzzle sorpresa",
+    texto: "Esta vez es un poco más difícil… y alguien muy pequeñito te está esperando dentro.",
+    puzzle: {
+      foto: "fotos/dia14.jpg",
+      columnas: 4,
+      filas: 5,
+      mensaje: "¡Lo conseguiste! Para que empieces la semana con algo bonito.",
+    },
+  },
+
   /* ---------- PLANTILLA (copia, pega y cambia el número) ----------
 
   4: {
