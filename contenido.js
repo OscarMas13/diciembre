@@ -260,6 +260,19 @@ const DIAS = {
     },
   },
 
+  15: {
+    emoji: "🫶",
+    titulo: "La primera vez que te dije te quiero",
+    texto:
+      "Nunca he sido cariñoso con la gente, ni tampoco he sido de abrazos ni besos, " +
+      "y mucho menos de decir te quiero. Siempre me ha sido algo incómodo.\n\n" +
+      "Pero aún recuerdo la primera vez que te dije “te quiero”. Estábamos los dos tumbados " +
+      "en tu cama dándonos besitos y, sin pensarlo, se me escaparon sin siquiera darme cuenta " +
+      "esas palabras que tanto me había costado decir alguna vez.\n\n" +
+      "Entonces me di cuenta: no es que no me gustasen los cariños, " +
+      "es que nunca había encontrado a alguien a quien dárselos.",
+  },
+
   /* ---------- PLANTILLA (copia, pega y cambia el número) ----------
 
   4: {
