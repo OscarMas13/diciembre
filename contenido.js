@@ -77,8 +77,8 @@ const DIAS = {
     titulo: "¿Quién es ese Pokémon?",
     texto: "Hoy tu sorpresa no está en el móvil… ¡está en mis manos!",
     adivinanza: {
-      pregunta: "Pista: es algo que tienes que abrir, puede salir algo brillante ✨ y lo mejor es que son dos.",
-      respuesta: "¡Dos sobres de Pokémon! 🃏 Ven a pedírmelos y los abrimos juntos. Ojalá te salga una buena 🤞",
+      pregunta: "Pista: es algo que tienes que abrir y de dentro puede salir algo brillante ✨",
+      respuesta: "¡Un sobre de Pokémon! 🃏 Ven a pedírmelo y lo abrimos juntos. Ojalá te salga una buena 🤞",
       foto: "fotos/dia05.jpg",
     },
   },
