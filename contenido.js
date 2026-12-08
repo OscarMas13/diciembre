@@ -335,6 +335,23 @@ const DIAS = {
     },
   },
 
+  18: {
+    emoji: "📷",
+    titulo: "¿Te acuerdas de él?",
+    texto:
+      "Te he guardado una foto de un día muy especial para mí.\n\n" +
+      "Todavía no se ve… tendrás que agitarla para que se revele.",
+    polaroid: {
+      foto: "fotos/dia18.jpg",
+      pie: "El primer día ❤️", // lo que va escrito a mano debajo de la foto
+      mensaje:
+        "Puede parecer una tontería, pero esta foto es muy especial para mí: " +
+        "la hice en tu casa la primera vez que quedamos.\n\n" +
+        "Ni siquiera sé por qué se la hice a él, pero creo que una parte de mí " +
+        "ya quería guardarse algo de ese día.",
+    },
+  },
+
   /* ---------- PLANTILLA (copia, pega y cambia el número) ----------
 
   4: {

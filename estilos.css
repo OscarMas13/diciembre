@@ -1170,6 +1170,84 @@ main {
   .rasca, .rasca.ganadora { animation: none; }
 }
 
+/* ---------- Polaroid ---------- */
+
+.polaroid-caja { margin: 4px 0 16px; }
+.polaroid {
+  display: block;
+  width: min(270px, 84%);
+  margin: 10px auto 0;
+  padding: 14px 14px 0;
+  border: 0;
+  border-radius: 3px;
+  font: inherit;
+  background: #fdfcf8;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, .25), 0 2px 4px rgba(0, 0, 0, .08);
+  transform: rotate(-2deg);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  animation: entrar .6s cubic-bezier(.2, 1.3, .4, 1) both;
+}
+.polaroid.agitar { animation: agitar-polaroid .45s ease-in-out; }
+@keyframes agitar-polaroid {
+  0%, 100% { transform: rotate(-2deg); }
+  25% { transform: translateX(-7px) rotate(-7deg); }
+  50% { transform: translateX(7px) rotate(3deg); }
+  75% { transform: translateX(-3px) rotate(-5deg); }
+}
+.polaroid-foto {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+  background: #1d1915;
+}
+.contenido .polaroid-foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+  filter: sepia(1) saturate(.3) brightness(.4) contrast(.6);
+  transition: filter 4s ease-in;
+}
+.polaroid-velo {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 40%, #4d433b, #1d1915 75%);
+  transition: opacity 3.6s ease-in .3s;
+}
+.contenido .polaroid.revelando .polaroid-foto img,
+.contenido .polaroid.revelada .polaroid-foto img { filter: none; }
+.polaroid.revelando .polaroid-velo,
+.polaroid.revelada .polaroid-velo { opacity: 0; }
+.polaroid-pie {
+  display: block;
+  min-height: 62px;
+  padding: 12px 4px 14px;
+  font-family: "Caveat", cursive;
+  font-weight: 700;
+  font-size: 1.75rem;
+  line-height: 1.1;
+  color: #2b3a67;
+  opacity: 0;
+  transition: opacity 1s 3.4s;
+}
+.polaroid.revelando .polaroid-pie,
+.polaroid.revelada .polaroid-pie { opacity: 1; }
+.polaroid.sin-anim, .polaroid.sin-anim * { animation: none !important; transition: none !important; }
+.polaroid-pista {
+  margin: 18px 0 0;
+  text-align: center;
+  font-size: .95rem;
+  font-weight: 700;
+  color: #8d6b3a;
+}
+.contenido .polaroid-mensaje .texto { margin-top: 22px; animation: entrar .5s ease-out; }
+
 /* ---------- Poema ---------- */
 
 .poema {

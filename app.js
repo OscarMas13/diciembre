@@ -214,6 +214,8 @@
 
     if (d.texto) c.append(el("p", { class: "texto", text: d.texto }));
 
+    if (d.polaroid) c.append(construirPolaroid(dia, d.polaroid));
+
     if (d.puzzle) c.append(construirPuzzle(dia, d.puzzle));
 
     if (d.ramo) c.append(construirRamo(dia, d.ramo));
@@ -852,6 +854,52 @@
       construirBote(dia, b),
     );
     abrirModal(f);
+  }
+
+  // ---------- Polaroid que se revela al agitarla ----------
+  function construirPolaroid(dia, pol) {
+    const clave = `adviento-${AÑO}-polaroid-${dia}`;
+    let revelada = false;
+    try { revelada = localStorage.getItem(clave) === "1"; } catch {}
+
+    const marco = el("button", { class: "polaroid", "aria-label": "Revelar la foto" },
+      el("div", { class: "polaroid-foto" },
+        el("img", { src: pol.foto, alt: "" }),
+        el("div", { class: "polaroid-velo" })),
+      el("span", { class: "polaroid-pie", text: pol.pie || "" }));
+    const pista = el("p", { class: "polaroid-pista", text: pol.pista || "Agítala (tócala) para que se revele 📷" });
+    const mensaje = el("div", { class: "polaroid-mensaje" });
+    const caja = el("div", { class: "polaroid-caja" }, marco, pista, mensaje);
+    const mostrarMensaje = () => {
+      if (pol.mensaje) mensaje.replaceChildren(el("p", { class: "texto", text: pol.mensaje }));
+    };
+
+    if (revelada) {
+      marco.classList.add("revelada", "sin-anim");
+      pista.remove();
+      mostrarMensaje();
+      return caja;
+    }
+
+    const PASOS = ["¡Más fuerte! 😄", "Un poquito más…"];
+    let toques = 0;
+    marco.addEventListener("click", () => {
+      if (marco.classList.contains("revelando")) return;
+      marco.classList.remove("agitar");
+      void marco.offsetWidth;
+      marco.classList.add("agitar");
+      if (toques < PASOS.length) { pista.textContent = PASOS[toques++]; return; }
+      marco.classList.add("revelando");
+      pista.textContent = "Revelándose…";
+      try { localStorage.setItem(clave, "1"); } catch {}
+      const rapido = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setTimeout(() => {
+        marco.classList.add("revelada");
+        pista.remove();
+        mostrarMensaje();
+      }, rapido ? 0 : 4300);
+    });
+    return caja;
   }
 
   // ---------- Rasca y gana ----------
