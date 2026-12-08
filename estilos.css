@@ -1080,6 +1080,96 @@ main {
   .bote, .bote.agitar .bote-svg, .bote-papel.sale, .bote-papel.vuelve, .bote-nota { animation: none; }
 }
 
+/* ---------- Rasca y gana ---------- */
+
+.rasca-caja { margin: 4px 0 16px; }
+.rasca {
+  padding: 16px 16px 12px;
+  text-align: center;
+  border-radius: 14px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 15% 10%, rgba(255, 255, 255, .12), transparent 40%),
+    linear-gradient(160deg, #1f6b45, #124430);
+  box-shadow: inset 0 0 0 3px var(--dorado), inset 0 0 0 6px #124430, inset 0 0 0 7px rgba(232, 189, 87, .5),
+    0 10px 22px rgba(0, 0, 0, .25);
+  animation: entrar .6s cubic-bezier(.2, 1.3, .4, 1) both;
+}
+.rasca.ganadora { animation: pop .5s ease-out; }
+.rasca-cabecera {
+  margin: 4px 0 0;
+  font-family: "Mountains of Christmas", cursive;
+  font-weight: 700;
+  font-size: 2.1rem;
+  line-height: 1;
+  color: var(--dorado);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .3);
+}
+.rasca-sub {
+  margin: 4px 0 0;
+  font-size: .7rem;
+  font-weight: 800;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: #f3dfa6;
+}
+.rasca-instrucciones { margin: 10px 0 12px; font-size: .92rem; font-weight: 600; }
+.rasca-casillas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.rasca-casilla, .rasca-premio {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #fffaf0;
+  box-shadow: inset 0 0 0 2px rgba(232, 189, 87, .7);
+}
+.rasca-casilla {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  font-size: 2.3rem;
+}
+.rasca-premio {
+  display: grid;
+  place-content: center;
+  min-height: 112px;
+  padding: 14px;
+  color: var(--tinta);
+}
+.rasca-premio small {
+  font-size: .7rem;
+  font-weight: 800;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: #a81e32;
+}
+.rasca-premio strong {
+  margin-top: 4px;
+  font-family: "Playfair Display", serif;
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+.rasca-letra { margin: 10px 0 0; font-size: .72rem; opacity: .75; }
+.rasca-capa {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  transition: opacity .5s;
+}
+.rasca-capa.fuera { opacity: 0; pointer-events: none; }
+.contenido .rasca-mensaje .texto { margin-top: 18px; animation: entrar .5s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rasca, .rasca.ganadora { animation: none; }
+}
+
 /* ---------- Poema ---------- */
 
 .poema {

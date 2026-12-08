@@ -316,6 +316,25 @@ const DIAS = {
     },
   },
 
+  17: {
+    emoji: "🎟️",
+    titulo: "Rasca y gana",
+    texto:
+      "Hoy te toca probar suerte.\n\n" +
+      "Aunque, para suerte, la mía: a mí ya me tocó la lotería contigo.",
+    rasca: {
+      titulo: "Rasca y gana",
+      subtitulo: "Lotería navideña del amor",
+      instrucciones: "Rasca las tres casillas: si salen 3 corazones, ¡hay premio!",
+      simbolos: ["❤️", "❤️", "❤️"],
+      premio: "Un masaje cuando tú quieras 💆‍♀️",
+      letra: "Canjeable con tu gordito · No caduca nunca",
+      mensaje:
+        "¡Tres corazones! Lo raro habría sido que no salieran 😏\n\n" +
+        "Cuando quieras cobrar el premio, solo tienes que enseñarme esto.",
+    },
+  },
+
   /* ---------- PLANTILLA (copia, pega y cambia el número) ----------
 
   4: {

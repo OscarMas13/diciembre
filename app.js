@@ -222,6 +222,8 @@
 
     if (d.bote) c.append(construirBoteDelDia(dia, d.bote));
 
+    if (d.rasca) c.append(construirRasca(dia, d.rasca));
+
     if (d.poema) c.append(construirPoema(d.poema));
 
     if (d.lista) c.append(construirLista(d.lista));
@@ -850,6 +852,127 @@
       construirBote(dia, b),
     );
     abrirModal(f);
+  }
+
+  // ---------- Rasca y gana ----------
+  // Pone una capa plateada encima de "zona" que se quita rascando con el dedo
+  function rascable(zona, texto, alTerminar) {
+    const cv = el("canvas", { class: "rasca-capa", "aria-label": "Rasca aquí" });
+    zona.append(cv);
+    const ctx = cv.getContext("2d");
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    let w = 0, h = 0, listo = false, hecho = false, rascando = false, ultimo = null, trazos = 0;
+
+    function pintar() {
+      w = zona.clientWidth; h = zona.clientHeight;
+      if (!w || !h) return false;
+      cv.width = w * dpr; cv.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, "#e2e5e9"); g.addColorStop(.5, "#a9b0b8"); g.addColorStop(1, "#e8ebee");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < (w * h) / 40; i++) {
+        ctx.fillStyle = `rgba(255,255,255,${Math.random() * .45})`;
+        ctx.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5);
+      }
+      ctx.fillStyle = "rgba(70, 76, 84, .8)";
+      ctx.font = `800 ${h > 80 ? 16 : 12}px Nunito, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(texto, w / 2, h / 2);
+      return true;
+    }
+    const ro = new ResizeObserver(() => { if (!listo && pintar()) { listo = true; ro.disconnect(); } });
+    ro.observe(zona);
+
+    const punto = (e) => {
+      const r = cv.getBoundingClientRect();
+      return [e.clientX - r.left, e.clientY - r.top];
+    };
+    function rascar(p) {
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.lineWidth = Math.max(24, Math.min(w, h) * .32);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(...(ultimo || p));
+      ctx.lineTo(p[0] + .01, p[1]);
+      ctx.stroke();
+      ultimo = p;
+      if (++trazos % 5 === 0) comprobar();
+    }
+    function comprobar() {
+      if (hecho || !cv.width) return;
+      const datos = ctx.getImageData(0, 0, cv.width, cv.height).data;
+      let quitado = 0, total = 0;
+      for (let i = 3; i < datos.length; i += 4 * 12) { total++; if (datos[i] < 128) quitado++; }
+      if (quitado / total > .5) terminar();
+    }
+    function terminar() {
+      hecho = true;
+      cv.classList.add("fuera");
+      setTimeout(() => cv.remove(), 600);
+      alTerminar();
+    }
+    cv.addEventListener("pointerdown", (e) => {
+      if (hecho) return;
+      rascando = true;
+      ultimo = null;
+      try { cv.setPointerCapture(e.pointerId); } catch {}
+      rascar(punto(e));
+    });
+    cv.addEventListener("pointermove", (e) => { if (rascando && !hecho) rascar(punto(e)); });
+    for (const ev of ["pointerup", "pointercancel"]) {
+      cv.addEventListener(ev, () => { rascando = false; ultimo = null; comprobar(); });
+    }
+  }
+
+  function construirRasca(dia, r) {
+    const simbolos = r.simbolos && r.simbolos.length ? r.simbolos : ["❤️", "❤️", "❤️"];
+    const clave = `adviento-${AÑO}-rasca-${dia}`;
+    const n = simbolos.length + 1; // casillas + premio
+    let hechas;
+    try { hechas = JSON.parse(localStorage.getItem(clave)); } catch {}
+    if (!Array.isArray(hechas) || hechas.length !== n) hechas = Array(n).fill(false);
+
+    const casillas = el("div", { class: "rasca-casillas" });
+    const zonas = simbolos.map((s) => {
+      const z = el("div", { class: "rasca-casilla" }, el("span", { text: s }));
+      casillas.append(z);
+      return z;
+    });
+    const zonaPremio = el("div", { class: "rasca-premio" },
+      el("small", { text: "Has ganado" }),
+      el("strong", { text: r.premio || "Un beso enorme" }));
+    zonas.push(zonaPremio);
+
+    const tarjeta = el("div", { class: "rasca" },
+      el("p", { class: "rasca-cabecera", text: r.titulo || "Rasca y gana" }),
+      r.subtitulo ? el("p", { class: "rasca-sub", text: r.subtitulo }) : null,
+      r.instrucciones ? el("p", { class: "rasca-instrucciones", text: r.instrucciones }) : null,
+      casillas, zonaPremio,
+      r.letra ? el("p", { class: "rasca-letra", text: r.letra }) : null,
+    );
+    const mensaje = el("div", { class: "rasca-mensaje" });
+    const caja = el("div", { class: "rasca-caja" }, tarjeta, mensaje);
+
+    function completar(celebrar) {
+      tarjeta.classList.add("ganadora");
+      if (r.mensaje) mensaje.replaceChildren(el("p", { class: "texto", text: r.mensaje }));
+      if (celebrar) lluviaPetalos();
+    }
+
+    zonas.forEach((z, i) => {
+      if (hechas[i]) return;
+      rascable(z, i === zonas.length - 1 ? "✦  RASCA AQUÍ  ✦" : "RASCA", () => {
+        hechas[i] = true;
+        try { localStorage.setItem(clave, JSON.stringify(hechas)); } catch {}
+        if (hechas.every(Boolean)) setTimeout(() => completar(true), 500);
+      });
+    });
+    if (hechas.every(Boolean)) completar(false);
+    return caja;
   }
 
   // ---------- Poema (noche, luna y azahar) ----------
