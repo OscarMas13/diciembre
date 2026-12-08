@@ -996,6 +996,90 @@ main {
   .premio-chip, .medalla-colgada, .medalla-balanceo { animation: none; }
 }
 
+/* ---------- Bote de razones ---------- */
+
+.bote-caja { margin: 4px 0 16px; text-align: center; }
+.bote {
+  display: block;
+  width: 180px;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .18));
+  animation: entrar .6s cubic-bezier(.2, 1.3, .4, 1) both;
+}
+.bote-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.bote.agitar .bote-svg { transform-origin: 50% 90%; animation: agitar .5s ease-in-out; }
+@keyframes agitar {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-7deg); }
+  40% { transform: rotate(6deg); }
+  60% { transform: rotate(-4deg); }
+  80% { transform: rotate(2deg); }
+}
+.bote-papel { transform-box: fill-box; transform-origin: center; }
+.bote-papel.sale { animation: salir-papel .7s ease-in forwards; }
+@keyframes salir-papel {
+  to { transform: translateY(-150px) rotate(30deg) scale(1.4); opacity: 0; }
+}
+.bote-papel.vuelve { animation: volver-papel .5s ease-out var(--r, 0ms) both; }
+@keyframes volver-papel { from { transform: translateY(-140px); opacity: 0; } }
+
+.bote-zona { min-height: 4.5em; }
+.bote-pista {
+  margin: 12px 0 0;
+  font-size: .95rem;
+  font-weight: 700;
+  color: #8d6b3a;
+}
+.bote-nota {
+  max-width: 300px;
+  margin: 16px auto 6px;
+  padding: 16px 20px 14px;
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(transparent 0 29px, rgba(0, 0, 0, .07) 29px 30px),
+    var(--c, #fff1cf);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .16);
+  transform: rotate(-1.5deg);
+  animation: nota-sale .65s cubic-bezier(.2, 1.2, .4, 1) both;
+}
+@keyframes nota-sale {
+  from { opacity: 0; transform: translateY(-120px) scale(.3) rotate(-25deg); }
+}
+.bote-nota small {
+  display: block;
+  font-size: .7rem;
+  font-weight: 800;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: #a81e32;
+}
+.bote-nota p {
+  margin: 4px 0 0;
+  font-family: "Caveat", cursive;
+  font-weight: 700;
+  font-size: 1.85rem;
+  line-height: 1.15;
+  color: var(--tinta);
+}
+.bote-info {
+  margin: 10px 0 12px;
+  font-size: .85rem;
+  font-weight: 700;
+  color: #8d6b3a;
+}
+.bote-chip { background: linear-gradient(135deg, rgba(168, 30, 50, .8), rgba(214, 150, 50, .65)); }
+.premio-chip .bote-svg { width: 26px; height: 33px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bote, .bote.agitar .bote-svg, .bote-papel.sale, .bote-papel.vuelve, .bote-nota { animation: none; }
+}
+
 /* ---------- Poema ---------- */
 
 .poema {

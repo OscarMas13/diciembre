@@ -273,6 +273,49 @@ const DIAS = {
       "es que nunca había encontrado a alguien a quien dárselos.",
   },
 
+  16: {
+    emoji: "🫙",
+    titulo: "El bote de las razones",
+    texto:
+      "Te he llenado un bote con razones por las que eres la mejor novia del mundo.\n\n" +
+      "Toca el bote y saca un papelito. A partir de hoy lo tienes guardado arriba en el calendario, " +
+      "para sacar una razón cada vez que te haga falta (o cada vez que te apetezca).",
+    bote: {
+      titulo: "Razones por las que eres la mejor novia del mundo",
+      corto: "Bote de razones", // lo que pone arriba en el calendario
+      // salen en orden aleatorio, sin repetirse hasta que se acaben
+      razones: [
+        "Porque me haces reír hasta cuando no quiero",
+        "Porque contigo hasta un día normal se convierte en un planazo",
+        "Porque me miras con esos ojos castaños y se me olvida todo",
+        "Porque me haces querer ser mejor persona",
+        "Porque me cuidas aunque no te lo pida",
+        "Porque tus abrazos lo arreglan todo",
+        "Porque eres la mejor líbero del mundo (y la más guapa de la pista)",
+        "Porque te ríes de mis tonterías, aunque no tengan gracia",
+        "Porque me conquistaste sin darte ni cuenta",
+        "Porque contigo me sale decir te quiero sin pensarlo",
+        "Porque eres preciosa, por fuera y por dentro",
+        "Porque me aguantas, y eso tiene mucho mérito",
+        "Porque siempre sabes cómo animarme",
+        "Porque eres mi persona favorita para no hacer nada",
+        "Porque contigo una mantita y una peli son el mejor plan del mundo",
+        "Porque me has enseñado a ver la vida con otros ojos",
+        "Porque cuando te beso se me sigue quedando la sonrisa tonta",
+        "Porque eres increíble y a veces ni te das cuenta",
+        "Porque me escuchas de verdad",
+        "Porque tienes la risa más bonita del mundo",
+        "Porque cualquier sitio es mejor si estás tú",
+        "Porque eres mi xiquinina",
+        "Porque me apoyas en todo",
+        "Porque eres la culpable de que me pase el día sonriendo al móvil",
+        "Porque contigo me apetece pensar en el futuro",
+      ],
+      // esta sale siempre la última
+      ultima: "Y la más importante de todas: porque eres tú ❤️",
+    },
+  },
+
   /* ---------- PLANTILLA (copia, pega y cambia el número) ----------
 
   4: {

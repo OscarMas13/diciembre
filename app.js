@@ -220,6 +220,8 @@
 
     if (d.premio) c.append(construirPremio(dia, d.premio));
 
+    if (d.bote) c.append(construirBoteDelDia(dia, d.bote));
+
     if (d.poema) c.append(construirPoema(d.poema));
 
     if (d.lista) c.append(construirLista(d.lista));
@@ -587,14 +589,19 @@
   }
 
   function guardarMedalla(dia, pr, origen) {
-    const desde = origen.querySelector("svg").getBoundingClientRect();
+    guardarEnVitrina(dia, origen.querySelector("svg"), () => dibujarMedalla(pr));
+  }
+
+  // Cierra la sorpresa y hace volar el dibujo hasta su sitio arriba
+  function guardarEnVitrina(dia, origen, dibujar) {
+    const desde = origen.getBoundingClientRect();
     cerrarSorpresa();
     pintarVitrina();
     const chip = document.querySelector(`.premio-chip[data-dia="${dia}"]`);
     if (!chip || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     chip.classList.add("llegando");
-    const clon = dibujarMedalla(pr);
+    const clon = dibujar();
     clon.classList.add("medalla-volando");
     clon.style.cssText =
       `left:${desde.left}px;top:${desde.top}px;width:${desde.width}px;height:${desde.height}px`;
@@ -620,12 +627,20 @@
     v.replaceChildren();
     for (const [k, d] of Object.entries(DIAS)) {
       const dia = Number(k);
-      if (!d.premio || !estaAbierto(dia)) continue;
-      const chip = el("button", { class: "premio-chip", "data-dia": dia, "aria-label": "Ver mi medalla" },
-        dibujarMedalla(d.premio),
-        el("span", { text: d.premio.corto || "Mi premio" }));
-      chip.addEventListener("click", () => verMedalla(d.premio));
-      v.append(chip);
+      if (!estaAbierto(dia)) continue;
+      if (d.premio) {
+        const chip = el("button", { class: "premio-chip", "data-dia": dia, "aria-label": "Ver mi medalla" },
+          dibujarMedalla(d.premio),
+          el("span", { text: d.premio.corto || "Mi premio" }));
+        chip.addEventListener("click", () => verMedalla(d.premio));
+        v.append(chip);
+      } else if (d.bote) {
+        const chip = el("button", { class: "premio-chip bote-chip", "data-dia": dia, "aria-label": "Abrir mi bote de razones" },
+          dibujarBote(1),
+          el("span", { text: d.bote.corto || "Razones" }));
+        chip.addEventListener("click", () => verBote(dia, d.bote));
+        v.append(chip);
+      }
     }
     v.hidden = v.children.length === 0;
   }
@@ -653,6 +668,186 @@
       el("h2", { id: "titulo-sorpresa", text: pr.premio || "Mi premio" }),
       el("div", { class: "premio-caja" }, colgada, frase,
         el("p", { class: "medalla-pista", text: "Toca la medalla para otra frase" })),
+    );
+    abrirModal(f);
+  }
+
+  // ---------- Bote de razones (se queda arriba en el calendario) ----------
+  // Papelitos de abajo arriba: [x, y]
+  const PAPELES = [
+    [46, 214], [80, 216], [114, 213], [148, 215],
+    [60, 197], [96, 198], [132, 196],
+    [44, 179], [78, 180], [112, 178], [150, 180],
+    [62, 161], [96, 162], [132, 160],
+    [46, 143], [80, 144], [114, 142], [150, 144],
+    [64, 125], [100, 126], [136, 124],
+    [80, 108], [118, 107],
+  ];
+  const COLORES_PAPEL = ["#f7b6c8", "#ffe08a", "#b9e3c9", "#c9d7ff", "#ffd0a8", "#e8c6f2", "#fff1cf"];
+  const FORMA_BOTE =
+    "M66 52 L134 52 L134 64 C134 78 168 80 168 104 L168 212 C168 226 158 236 144 236 " +
+    "L56 236 C42 236 32 226 32 212 L32 104 C32 80 66 78 66 64 Z";
+  let numBote = 0;
+
+  // quedan: de 0 a 1, cuántos papelitos se ven dentro
+  function dibujarBote(quedan) {
+    const id = `bote${++numBote}`;
+    const visibles = quedan > 0 ? Math.max(1, Math.round(quedan * PAPELES.length)) : 0;
+    const papeles = svg("g", { "clip-path": `url(#${id}-dentro)` });
+    PAPELES.forEach(([x, y], i) => {
+      const giro = ((i * 37) % 56) - 28;
+      const papel = svg("g", { class: "bote-papel", "data-i": i },
+        svg("rect", {
+          x: -16, y: -8, width: 32, height: 16, rx: 3,
+          fill: COLORES_PAPEL[i % COLORES_PAPEL.length], stroke: "rgba(0,0,0,.14)",
+        }),
+        svg("line", { x1: -16, y1: -1, x2: 16, y2: -1, stroke: "rgba(0,0,0,.1)" }));
+      if (i >= visibles) papel.style.display = "none";
+      papeles.append(svg("g", { transform: `translate(${x} ${y}) rotate(${giro})` }, papel));
+    });
+
+    const etiqueta = svg("text", {
+      x: 100, y: 161, "text-anchor": "middle", "font-size": 27, "font-weight": 700,
+      "font-family": "Caveat, cursive", fill: "#a81e32",
+    });
+    etiqueta.textContent = "Razones";
+    const corazon = (x, y, s) => svg("path", {
+      d: "M0 3 C-4 -2 -9 1 -6 6 L0 11 L6 6 C9 1 4 -2 0 3 Z",
+      transform: `translate(${x} ${y}) scale(${s})`, fill: "#e0566f",
+    });
+
+    return svg("svg", { viewBox: "0 0 200 250", class: "bote-svg", "aria-hidden": "true" },
+      svg("defs", {},
+        svg("clipPath", { id: `${id}-dentro` }, svg("path", { d: FORMA_BOTE })),
+        svg("linearGradient", { id: `${id}-tapa`, x1: 0, y1: 0, x2: 0, y2: 1 },
+          svg("stop", { offset: "0", "stop-color": "#f6d77e" }),
+          svg("stop", { offset: "1", "stop-color": "#b8862b" }))),
+      // cristal (fondo), papelitos y cristal (brillos)
+      svg("path", { d: FORMA_BOTE, fill: "rgba(190, 225, 240, .28)" }),
+      papeles,
+      svg("path", { d: FORMA_BOTE, fill: "none", stroke: "#8db3c4", "stroke-width": 3.5 }),
+      svg("path", { d: "M45 112 C42 145 42 185 47 214", fill: "none", stroke: "#fff", "stroke-width": 7, "stroke-linecap": "round", opacity: .6 }),
+      svg("path", { d: "M156 120 C158 140 158 160 157 175", fill: "none", stroke: "#fff", "stroke-width": 4, "stroke-linecap": "round", opacity: .45 }),
+      // etiqueta
+      svg("rect", { x: 56, y: 132, width: 88, height: 42, rx: 8, fill: "#fffaf0", stroke: "#c9a24a", "stroke-width": 2 }),
+      etiqueta,
+      corazon(68, 142, .7), corazon(132, 160, .7),
+      // tapa con lazo
+      svg("rect", { x: 58, y: 28, width: 84, height: 26, rx: 6, fill: `url(#${id}-tapa)`, stroke: "#9c6f1f", "stroke-width": 2 }),
+      svg("line", { x1: 62, y1: 36, x2: 138, y2: 36, stroke: "rgba(120, 80, 20, .35)", "stroke-width": 2 }),
+      svg("line", { x1: 62, y1: 44, x2: 138, y2: 44, stroke: "rgba(120, 80, 20, .35)", "stroke-width": 2 }),
+      svg("rect", { x: 64, y: 56, width: 72, height: 9, rx: 2, fill: "#c8233c" }),
+      svg("path", { d: "M100 60 C86 46 70 52 76 62 C80 70 92 66 100 60 Z", fill: "#e03a52", stroke: "#a81e32", "stroke-width": 1.5 }),
+      svg("path", { d: "M100 60 C114 46 130 52 124 62 C120 70 108 66 100 60 Z", fill: "#e03a52", stroke: "#a81e32", "stroke-width": 1.5 }),
+      svg("path", { d: "M97 62 L88 82 L95 80 L99 86 Z M103 62 L112 82 L105 80 L101 86 Z", fill: "#c8233c" }),
+      svg("circle", { cx: 100, cy: 60, r: 5, fill: "#a81e32" }),
+    );
+  }
+
+  function construirBote(dia, b) {
+    const razones = b.razones && b.razones.length ? b.razones : ["Porque sí"];
+    const total = razones.length + (b.ultima ? 1 : 0);
+    const clave = `adviento-${AÑO}-bote-${dia}`;
+
+    // orden aleatorio sin repetir; la "ultima" siempre sale la última
+    function barajar() {
+      const o = razones.map((_, i) => i);
+      for (let i = o.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [o[i], o[j]] = [o[j], o[i]];
+      }
+      if (b.ultima) o.push(-1);
+      return o;
+    }
+    let estado;
+    try { estado = JSON.parse(localStorage.getItem(clave)); } catch {}
+    if (!estado || !Array.isArray(estado.orden) || estado.orden.length !== total) estado = { orden: barajar(), n: 0 };
+    const guardarBote = () => { try { localStorage.setItem(clave, JSON.stringify(estado)); } catch {} };
+
+    const quedan = () => (total - estado.n) / total;
+    let dibujo = dibujarBote(quedan());
+    const bote = el("button", { class: "bote", "aria-label": "Sacar un papelito del bote" }, dibujo);
+    const zona = el("div", { class: "bote-zona" },
+      el("p", { class: "bote-pista", text: "Toca el bote para sacar un papelito 💌" }));
+    const info = el("p", { class: "bote-info" });
+
+    function pintarInfo() {
+      info.textContent = estado.n >= total
+        ? "¡Los has sacado todos! Toca el bote y te lo vuelvo a llenar"
+        : estado.n === 0 ? `Hay ${total} papelitos dentro` : `Llevas ${estado.n} de ${total}`;
+    }
+
+    function verPapeles(antes) {
+      const visibles = Math.round(quedan() * PAPELES.length);
+      const ahora = estado.n < total ? Math.max(1, visibles) : 0;
+      dibujo.querySelectorAll(".bote-papel").forEach((p) => {
+        const i = Number(p.dataset.i);
+        p.classList.remove("sale", "vuelve");
+        if (i < ahora) {
+          p.style.display = "";
+          if (i >= antes) { p.style.setProperty("--r", `${(i - antes) * 40}ms`); p.classList.add("vuelve"); }
+        } else if (i < antes) {
+          p.classList.add("sale");
+          setTimeout(() => { p.style.display = "none"; }, 700);
+        } else {
+          p.style.display = "none";
+        }
+      });
+      return ahora;
+    }
+    let enBote = estado.n < total ? Math.max(1, Math.round(quedan() * PAPELES.length)) : 0;
+
+    function nota(titulo, texto, color) {
+      return el("div", { class: "bote-nota", style: `--c:${color}` },
+        el("small", { text: titulo }), el("p", { text: texto }));
+    }
+
+    bote.addEventListener("click", () => {
+      bote.classList.remove("agitar");
+      void bote.offsetWidth;
+      bote.classList.add("agitar");
+
+      if (estado.n >= total) {
+        estado = { orden: barajar(), n: 0 };
+        guardarBote();
+        zona.replaceChildren(nota("Bote vacío",
+          b.relleno || "Se han acabado los papelitos, pero las razones no. Te lo vuelvo a llenar 💛",
+          "#fff1cf"));
+        enBote = verPapeles(0);
+        pintarInfo();
+        return;
+      }
+      const idx = estado.orden[estado.n];
+      estado.n++;
+      guardarBote();
+      const texto = idx === -1 ? b.ultima : razones[idx];
+      zona.replaceChildren(nota(`Razón nº ${estado.n}`, texto, COLORES_PAPEL[(estado.n - 1) % COLORES_PAPEL.length]));
+      enBote = verPapeles(enBote);
+      pintarInfo();
+    });
+
+    pintarInfo();
+    const caja = el("div", { class: "bote-caja" }, bote, zona, info);
+    caja.dibujo = () => dibujo;
+    caja.quedan = quedan;
+    return caja;
+  }
+
+  function construirBoteDelDia(dia, b) {
+    const caja = construirBote(dia, b);
+    const boton = el("button", { class: "boton boton-oro", text: "🫙 Guardar el bote arriba" });
+    boton.addEventListener("click", () =>
+      guardarEnVitrina(dia, caja.dibujo(), () => dibujarBote(caja.quedan())));
+    caja.append(el("p", { class: "premio-boton" }, boton));
+    return caja;
+  }
+
+  function verBote(dia, b) {
+    const f = document.createDocumentFragment();
+    f.append(
+      el("p", { class: "fecha", text: "Tu bote" }),
+      el("h2", { id: "titulo-sorpresa", text: b.titulo || "Razones" }),
+      construirBote(dia, b),
     );
     abrirModal(f);
   }
