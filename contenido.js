@@ -347,7 +347,7 @@ const DIAS = {
       mensaje:
         "Puede parecer una tontería, pero esta foto es muy especial para mí: " +
         "la hice en tu casa la primera vez que quedamos.\n\n" +
-        "¿Y por qué a él? Pues porque eras tú tal cual (no me lo niegues 😂).\n\n" +
+        "¿Y por qué a él? Pues porque eras tú tal cual.\n\n" +
         "Pero creo que, sin saberlo, una parte de mí ya quería guardarse algo de ese día.",
     },
   },
