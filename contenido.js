@@ -147,8 +147,8 @@ const DIAS = {
 
   10: {
     emoji: "⛸️",
-    titulo: "Cita del domingo",
-    vale: "Una cita conmigo el domingo 13 ✨",
+    titulo: "Tenemos una cita",
+    vale: "Una cita conmigo el día que tú elijas ✨",
     texto:
       "El plan:\n\n" +
       "⛸️ Patinaje sobre hielo\n" +
