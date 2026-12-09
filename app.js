@@ -226,6 +226,8 @@
 
     if (d.rasca) c.append(construirRasca(dia, d.rasca));
 
+    if (d.mascota) c.append(construirMascota(d.mascota));
+
     if (d.poema) c.append(construirPoema(d.poema));
 
     if (d.lista) c.append(construirLista(d.lista));
@@ -383,7 +385,7 @@
   function svg(tag, attrs = {}, ...hijos) {
     const n = document.createElementNS(SVG, tag);
     for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
-    n.append(...hijos);
+    n.append(...hijos.flat().filter(Boolean));
     return n;
   }
 
@@ -644,6 +646,15 @@
           el("span", { text: d.bote.corto || "Razones" }));
         chip.addEventListener("click", () => verBote(dia, d.bote));
         v.append(chip);
+      } else if (d.mascota) {
+        const g = leerGato();
+        if (!g) continue;
+        const necesita = Math.min(...Object.keys(BAJADA_GATO).map((k) => pasarTiempo({ ...g })[k])) < 30;
+        const chip = el("button", {
+          class: `premio-chip gato-chip${necesita ? " necesita" : ""}`, "data-dia": dia, "aria-label": `Ver a ${g.nombre}`,
+        }, dibujarGato(g.skin, { cara: true }), el("span", { text: g.nombre }));
+        chip.addEventListener("click", () => verMascota(d.mascota));
+        v.append(chip);
       }
     }
     v.hidden = v.children.length === 0;
@@ -902,6 +913,456 @@
     return caja;
   }
 
+  // ---------- Mascota: gatito virtual ----------
+  const SKINS_GATO = {
+    gris: { nombre: "Atigrado", pelo: "#a3a3aa", barriga: "#e4e4e7", oreja: "#f0b3c0", ojos: "#8cc46a", nariz: "#e0899a", rayas: "#62626c" },
+    negro: { nombre: "Negro", pelo: "#2d2c31", barriga: "#3c3b41", oreja: "#6b5260", ojos: "#f2c230", nariz: "#5a4650", linea: "#ece6ee", bigotes: "#d8d2da" },
+    naranja: { nombre: "Naranja", pelo: "#f2a24e", barriga: "#fde6c8", oreja: "#f7b8a6", ojos: "#62a85e", nariz: "#e07a7a", rayas: "#c9701f" },
+    blanco: { nombre: "Blanco", pelo: "#fcfbf8", barriga: "#ffffff", oreja: "#f6b9c6", ojos: "#5aa9e6", nariz: "#f29bab" },
+    tricolor: { nombre: "Tricolor", pelo: "#fcf8f1", barriga: "#ffffff", oreja: "#f6b9c6", ojos: "#d9a53a", nariz: "#f29bab", manchas: ["#ea913a", "#3b3436"] },
+    siames: { nombre: "Siamés", pelo: "#f4e8d6", barriga: "#fcf5ea", oreja: "#6a5142", ojos: "#4a90d9", nariz: "#5a4436", puntas: "#5e4739" },
+  };
+  const CLAVE_GATO = `adviento-${AÑO}-gato`;
+  const BAJADA_GATO = { hambre: 3, mimos: 2.5, juego: 2.5 }; // puntos que pierde por hora
+  // Para probar: ?hora=23 hace como si fueran las 23:00
+  function horaReal() {
+    const h = parseInt(params.get("hora"), 10);
+    return h >= 0 && h < 24 ? h : new Date().getHours();
+  }
+  const gatoDuerme = () => horaReal() < 8;
+  const gatoConGorro = () => hoy >= new Date(AÑO, 11, 24);
+
+  function leerGato() {
+    try {
+      const g = JSON.parse(localStorage.getItem(CLAVE_GATO));
+      return g && g.nombre && SKINS_GATO[g.skin] ? g : null;
+    } catch { return null; }
+  }
+  function guardarGato(g) {
+    g.t = Date.now();
+    try { localStorage.setItem(CLAVE_GATO, JSON.stringify(g)); } catch {}
+  }
+  function pasarTiempo(g) {
+    const horas = Math.max(0, (Date.now() - (g.t || Date.now())) / 3600000);
+    for (const [k, v] of Object.entries(BAJADA_GATO)) {
+      g[k] = Math.max(0, Math.min(100, (g[k] ?? 80) - v * horas));
+    }
+    g.t = Date.now();
+    return g;
+  }
+
+  let numGato = 0;
+  function dibujarGato(skinId, { cara = false } = {}) {
+    const s = SKINS_GATO[skinId] || SKINS_GATO.gris;
+    const id = `gato${++numGato}`;
+    const L = "#3b2a22";
+    const linea = s.linea || L;
+    const contorno = { fill: "none", stroke: L, "stroke-width": 2.5 };
+    const trazo = (d, color, ancho) => svg("path", {
+      d, fill: "none", stroke: color, "stroke-width": ancho, "stroke-linecap": "round", "stroke-linejoin": "round",
+    });
+    const puntas = s.puntas || s.pelo;
+    const [mancha1, mancha2] = s.manchas || [];
+    const CUERPO = { cx: 100, cy: 150, rx: 46, ry: 38 };
+    const CABEZA = { cx: 100, cy: 92, rx: 57, ry: 46 };
+    const COLA = "M136 170 C172 170 184 140 172 110";
+
+    const defs = svg("defs", {},
+      svg("clipPath", { id: `${id}-cuerpo` }, svg("ellipse", CUERPO)),
+      svg("clipPath", { id: `${id}-cabeza` }, svg("ellipse", CABEZA)),
+      s.puntas ? svg("radialGradient", { id: `${id}-mascara` },
+        svg("stop", { offset: "0", "stop-color": puntas, "stop-opacity": .95 }),
+        svg("stop", { offset: ".6", "stop-color": puntas, "stop-opacity": .7 }),
+        svg("stop", { offset: "1", "stop-color": puntas, "stop-opacity": 0 })) : null,
+    );
+
+    const cola = svg("g", { class: "gato-cola" },
+      trazo(COLA, L, 19),
+      trazo(COLA, mancha2 || puntas, 14),
+      s.rayas ? svg("path", { d: COLA, fill: "none", stroke: s.rayas, "stroke-width": 14, "stroke-dasharray": "5 9" }) : null,
+    );
+
+    const cuerpo = svg("g", { class: "gato-cuerpo" },
+      svg("ellipse", { ...CUERPO, fill: s.pelo }),
+      svg("g", { "clip-path": `url(#${id}-cuerpo)` },
+        mancha1 && [
+          svg("ellipse", { cx: 130, cy: 140, rx: 22, ry: 17, fill: mancha1 }),
+          svg("ellipse", { cx: 66, cy: 166, rx: 15, ry: 11, fill: mancha2 }),
+        ],
+        s.rayas && [
+          trazo("M56 142 Q66 140 70 150", s.rayas, 4),
+          trazo("M56 156 Q64 155 67 163", s.rayas, 4),
+          trazo("M144 142 Q134 140 130 150", s.rayas, 4),
+          trazo("M144 156 Q136 155 133 163", s.rayas, 4),
+        ]),
+      svg("ellipse", { cx: 100, cy: 160, rx: 24, ry: 22, fill: s.barriga }),
+      svg("ellipse", { ...CUERPO, ...contorno }),
+      // collar con el 21
+      trazo("M64 129 Q100 146 136 129", "#7b3fa0", 7),
+      svg("circle", { cx: 100, cy: 141, r: 7.5, fill: "#f1c74e", stroke: "#9c6f1f", "stroke-width": 1.5 }),
+      (() => {
+        const t = svg("text", {
+          x: 100, y: 144, "text-anchor": "middle", "font-size": 8, "font-weight": 900,
+          "font-family": "Nunito, sans-serif", fill: "#5a3a0c",
+        });
+        t.textContent = "21";
+        return t;
+      })(),
+      svg("ellipse", { cx: 83, cy: 184, rx: 13, ry: 8, fill: puntas, stroke: L, "stroke-width": 2.5 }),
+      svg("ellipse", { cx: 117, cy: 184, rx: 13, ry: 8, fill: puntas, stroke: L, "stroke-width": 2.5 }),
+    );
+
+    const ojo = (x) => svg("g", {},
+      svg("ellipse", { cx: x, cy: 94, rx: 10.5, ry: 12.5, fill: s.ojos, stroke: L, "stroke-width": 2 }),
+      svg("g", { class: "gato-pupila" },
+        svg("ellipse", { cx: x, cy: 95, rx: 4.5, ry: 9, fill: "#1b1512" }),
+        svg("circle", { cx: x + 3.5, cy: 89, r: 3, fill: "#fff" })));
+
+    const cabeza = svg("g", { class: "gato-cabeza" },
+      // orejas
+      svg("path", { d: "M52 80 L46 24 L94 54 Z", fill: mancha1 || puntas, stroke: L, "stroke-width": 2.5, "stroke-linejoin": "round" }),
+      svg("path", { d: "M148 80 L154 24 L106 54 Z", fill: mancha2 || puntas, stroke: L, "stroke-width": 2.5, "stroke-linejoin": "round" }),
+      svg("path", { d: "M58 68 L54 36 L82 55 Z", fill: s.oreja }),
+      svg("path", { d: "M142 68 L146 36 L118 55 Z", fill: s.oreja }),
+      // cara
+      svg("ellipse", { ...CABEZA, fill: s.pelo }),
+      svg("g", { "clip-path": `url(#${id}-cabeza)` },
+        mancha1 && [
+          svg("ellipse", { cx: 60, cy: 70, rx: 30, ry: 24, fill: mancha1 }),
+          svg("ellipse", { cx: 142, cy: 64, rx: 24, ry: 18, fill: mancha2 }),
+        ],
+        s.puntas && svg("ellipse", { cx: 100, cy: 108, rx: 36, ry: 30, fill: `url(#${id}-mascara)` }),
+        s.rayas && [
+          trazo("M100 48 L100 64", s.rayas, 4.5),
+          trazo("M87 50 L90 63", s.rayas, 4),
+          trazo("M113 50 L110 63", s.rayas, 4),
+          trazo("M44 90 L57 93", s.rayas, 4),
+          trazo("M45 101 L57 101", s.rayas, 4),
+          trazo("M156 90 L143 93", s.rayas, 4),
+          trazo("M155 101 L143 101", s.rayas, 4),
+        ]),
+      svg("ellipse", { ...CABEZA, ...contorno }),
+      svg("ellipse", { cx: 64, cy: 111, rx: 8, ry: 5, fill: "#ff8fa3", opacity: .5 }),
+      svg("ellipse", { cx: 136, cy: 111, rx: 8, ry: 5, fill: "#ff8fa3", opacity: .5 }),
+      svg("g", { class: "ojos-abiertos" }, ojo(78), ojo(122)),
+      svg("g", { class: "ojos-felices" },
+        trazo("M67 97 Q78 84 89 97", linea, 3.5), trazo("M111 97 Q122 84 133 97", linea, 3.5)),
+      svg("g", { class: "ojos-dormidos" },
+        trazo("M67 94 Q78 102 89 94", linea, 3.5), trazo("M111 94 Q122 102 133 94", linea, 3.5)),
+      svg("g", { class: "cejas-tristes" },
+        trazo("M66 82 L86 76", linea, 3), trazo("M134 82 L114 76", linea, 3)),
+      svg("path", { d: "M94 106 L106 106 L100 112 Z", fill: s.nariz, stroke: L, "stroke-width": 1.5, "stroke-linejoin": "round" }),
+      svg("g", { class: "boca-cerrada" }, trazo("M100 112 Q96 119 89 115 M100 112 Q104 119 111 115", linea, 2.5)),
+      svg("ellipse", { class: "boca-abierta", cx: 100, cy: 119, rx: 6, ry: 6, fill: "#c0465a", stroke: L, "stroke-width": 2 }),
+      svg("g", { opacity: .8 },
+        trazo("M70 108 L42 103", s.bigotes || L, 1.6), trazo("M70 113 L42 117", s.bigotes || L, 1.6),
+        trazo("M130 108 L158 103", s.bigotes || L, 1.6), trazo("M130 113 L158 117", s.bigotes || L, 1.6)),
+      // gorrito de Navidad desde el 24
+      gatoConGorro() && svg("g", { class: "gato-gorro" },
+        svg("path", { d: "M58 58 C66 22 110 0 152 16 C140 26 142 40 144 52 Z", fill: "#d62839", stroke: L, "stroke-width": 2.5, "stroke-linejoin": "round" }),
+        trazo("M54 60 Q100 38 148 54", L, 16),
+        trazo("M54 60 Q100 38 148 54", "#fff", 11),
+        svg("circle", { cx: 154, cy: 16, r: 9, fill: "#fff", stroke: L, "stroke-width": 2 })),
+    );
+
+    return svg("svg", {
+      viewBox: cara ? "36 4 128 128" : "0 0 200 200",
+      class: cara ? "gato gato-cara" : "gato",
+      "aria-hidden": "true",
+    }, defs, svg("g", { class: "gato-todo" }, cola, cuerpo, cabeza));
+  }
+
+  function construirSelectorGato(inicial, textoBoton, alGuardar) {
+    let skin = inicial.skin || "gris";
+    const vista = el("div", { class: "gato-vista" }, dibujarGato(skin));
+    const opciones = el("div", { class: "gato-opciones" });
+    for (const [id, s] of Object.entries(SKINS_GATO)) {
+      const b = el("button", { class: `gato-opcion${id === skin ? " elegida" : ""}`, "aria-label": s.nombre },
+        dibujarGato(id, { cara: true }), el("span", { text: s.nombre }));
+      b.addEventListener("click", () => {
+        skin = id;
+        opciones.querySelectorAll(".gato-opcion").forEach((o) => o.classList.toggle("elegida", o === b));
+        vista.replaceChildren(dibujarGato(skin));
+      });
+      opciones.append(b);
+    }
+    const input = el("input", {
+      class: "gato-input", type: "text", maxlength: 16, placeholder: "Escribe su nombre…",
+      autocomplete: "off", autocapitalize: "words", enterkeyhint: "done",
+    });
+    input.value = inicial.nombre || "";
+    const boton = el("button", { class: "boton boton-oro", text: textoBoton });
+    const revisar = () => { boton.disabled = !input.value.trim(); };
+    input.addEventListener("input", revisar);
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") input.blur(); });
+    revisar();
+    boton.addEventListener("click", () => {
+      const nombre = input.value.trim().slice(0, 16);
+      if (nombre) alGuardar({ skin, nombre });
+    });
+    return el("div", { class: "gato-selector" },
+      el("p", { class: "gato-paso", text: "Elige cómo es" }), vista, opciones,
+      el("p", { class: "gato-paso", text: "¿Cómo se va a llamar?" }), input,
+      el("p", { class: "premio-boton" }, boton));
+  }
+
+  function construirCasita(m, alCambiar) {
+    const g = pasarTiempo(leerGato());
+    guardarGato(g);
+    const dormido = gatoDuerme();
+    const mensajes = m.mensajes || [];
+    const gato = dibujarGato(g.skin);
+    const sitio = el("div", { class: "gato-sitio" }, gato);
+    const bocadillo = el("div", { class: "gato-bocadillo" });
+    const casa = el("div", { class: `gato-casa${dormido ? " noche" : ""}` },
+      el("div", { class: "gato-ventana" }),
+      el("div", { class: "gato-alfombra" }),
+      el("span", { class: "gato-arbol", text: "🎄" }),
+      sitio, bocadillo,
+      dormido ? el("div", { class: "gato-zzz" }, el("span", { text: "z" }), el("span", { text: "z" }), el("span", { text: "Z" })) : null);
+
+    const NECESIDADES = [["hambre", "🍣 Comida"], ["mimos", "💜 Mimos"], ["juego", "🧶 Juego"]];
+    const barras = {};
+    const panel = el("div", { class: "gato-barras" }, ...NECESIDADES.map(([k, t]) => {
+      barras[k] = el("i");
+      return el("div", { class: "gato-barra" }, el("span", { text: t }), el("b", {}, barras[k]));
+    }));
+    function pintarBarras() {
+      for (const [k] of NECESIDADES) {
+        const v = Math.round(g[k]);
+        barras[k].style.width = `${v}%`;
+        barras[k].className = v > 55 ? "bien" : v > 25 ? "regular" : "mal";
+      }
+    }
+    function humor() {
+      gato.classList.toggle("dormido", dormido);
+      gato.classList.toggle("triste", !dormido && Math.min(g.hambre, g.mimos, g.juego) < 30);
+    }
+    let tDecir, tFeliz;
+    function decir(txt, ms = 3200) {
+      bocadillo.textContent = txt;
+      bocadillo.classList.remove("visible");
+      void bocadillo.offsetWidth;
+      bocadillo.classList.add("visible");
+      clearTimeout(tDecir);
+      tDecir = setTimeout(() => bocadillo.classList.remove("visible"), ms);
+    }
+    function feliz(ms = 1200) {
+      if (dormido) return;
+      gato.classList.add("feliz");
+      clearTimeout(tFeliz);
+      tFeliz = setTimeout(() => gato.classList.remove("feliz"), ms);
+    }
+    function sumar(k, n) {
+      g[k] = Math.min(100, g[k] + n);
+      guardarGato(g);
+      pintarBarras();
+      humor();
+    }
+    function saludo() {
+      if (dormido) return "Zzz… 😴";
+      if (g.hambre < 30) return "¡Miau! Tengo hambre 🍣";
+      if (g.mimos < 30) return "Quiero mimos… 🥺";
+      if (g.juego < 30) return "¿Jugamos? 🧶";
+      return ["¡Hola! Te echaba de menos 💜", "¡Miau! 💜", "Prrr… 💜"][Math.floor(Math.random() * 3)];
+    }
+    function mirar(x, y) {
+      const pupilas = gato.querySelectorAll(".gato-pupila");
+      if (x == null) { pupilas.forEach((p) => p.removeAttribute("transform")); return; }
+      const r = gato.getBoundingClientRect();
+      const c = casa.getBoundingClientRect();
+      const ang = Math.atan2(y - (r.top - c.top + r.height * .47), x - (r.left - c.left + r.width / 2));
+      pupilas.forEach((p) => p.setAttribute("transform",
+        `translate(${(Math.cos(ang) * 4).toFixed(1)} ${(Math.sin(ang) * 3).toFixed(1)})`));
+    }
+    function corazon(x, y) {
+      const c = casa.getBoundingClientRect();
+      const h = el("span", {
+        class: "gato-corazon", text: Math.random() < .5 ? "💜" : "❤️",
+        style: `left:${x - c.left}px;top:${y - c.top}px;--x:${(Math.random() * 40 - 20) | 0}px`,
+      });
+      casa.append(h);
+      setTimeout(() => h.remove(), 1300);
+    }
+
+    // Caricias (pasar el dedo) y maullido (tocar)
+    let tocando = false, ultimo = null, recorrido = 0, movido = 0, corazones = 0, hastaMensaje = 0;
+    sitio.addEventListener("pointerdown", (e) => {
+      tocando = true;
+      ultimo = [e.clientX, e.clientY];
+      movido = 0;
+      try { sitio.setPointerCapture(e.pointerId); } catch {}
+    });
+    sitio.addEventListener("pointermove", (e) => {
+      if (!tocando) return;
+      const d = Math.hypot(e.clientX - ultimo[0], e.clientY - ultimo[1]);
+      ultimo = [e.clientX, e.clientY];
+      recorrido += d;
+      movido += d;
+      if (recorrido < 90) return;
+      recorrido = 0;
+      corazon(e.clientX, e.clientY);
+      sumar("mimos", 5);
+      feliz();
+      corazones++;
+      if (dormido) return;
+      if (corazones === 8 && mensajes.length) {
+        g.msg = ((g.msg ?? -1) + 1) % mensajes.length;
+        guardarGato(g);
+        decir(mensajes[g.msg], 5500);
+        hastaMensaje = Date.now() + 5500;
+      } else if (corazones % 4 === 0 && Date.now() > hastaMensaje) {
+        decir("Prrr… 💜", 1500);
+      }
+    });
+    sitio.addEventListener("pointerup", () => {
+      if (tocando && movido < 8) {
+        if (dormido) decir("Zzz… 😴", 1500);
+        else {
+          gato.classList.add("maullando");
+          setTimeout(() => gato.classList.remove("maullando"), 600);
+          decir("¡Miau!", 1200);
+        }
+      }
+      tocando = false;
+    });
+    sitio.addEventListener("pointercancel", () => { tocando = false; });
+
+    // Comida
+    let comiendo = false, ovillo = null;
+    const bComer = el("button", { class: "boton", text: "🍣 Comer" });
+    bComer.addEventListener("click", () => {
+      if (dormido) return decir("Shh… está durmiendo 😴");
+      if (comiendo) return;
+      if (g.hambre > 92) return decir("Estoy llenito… 😋");
+      comiendo = true;
+      const plato = el("div", { class: "gato-comedero" }, el("span", { text: "🐟" }));
+      casa.append(plato);
+      gato.classList.add("comiendo");
+      decir("Ñam, ñam…", 2400);
+      setTimeout(() => {
+        gato.classList.remove("comiendo");
+        plato.classList.add("vacio");
+        sumar("hambre", 100);
+        feliz(1800);
+        decir("¡Gracias! 💜");
+      }, 2600);
+      setTimeout(() => { plato.remove(); comiendo = false; }, 3400);
+    });
+
+    // Juego con el ovillo
+    const bJugar = el("button", { class: "boton", text: "🧶 Jugar" });
+    function acabarJuego() {
+      if (!ovillo) return;
+      ovillo.remove();
+      ovillo = null;
+      mirar(null);
+    }
+    bJugar.addEventListener("click", () => {
+      if (dormido) return decir("Shh… está durmiendo 😴");
+      if (ovillo) return acabarJuego();
+      ovillo = el("button", { class: "gato-ovillo", text: "🧶", "aria-label": "Lanzar el ovillo" });
+      casa.append(ovillo);
+      let lanzamientos = 0;
+      const mover = () => {
+        const w = casa.clientWidth, h = casa.clientHeight;
+        const x = 12 + Math.random() * (w - 60);
+        const y = h * .5 + Math.random() * (h * .35);
+        ovillo.style.left = `${x}px`;
+        ovillo.style.top = `${y}px`;
+        const c = casa.getBoundingClientRect();
+        mirar(c.left + x + 20, c.top + y + 20);
+      };
+      requestAnimationFrame(mover);
+      decir("¡Tócalo para lanzármelo! 🧶", 2600);
+      ovillo.addEventListener("click", () => {
+        mover();
+        sitio.classList.remove("saltar");
+        void sitio.offsetWidth;
+        sitio.classList.add("saltar");
+        sumar("juego", 16);
+        feliz(900);
+        if (++lanzamientos >= 6) {
+          decir("¡Qué bien lo hemos pasado! 💜");
+          setTimeout(acabarJuego, 700);
+        }
+      });
+    });
+
+    const bCambiar = el("button", { class: "boton boton-suave gato-cambiar", text: "🎨 Cambiar nombre o aspecto" });
+    bCambiar.addEventListener("click", alCambiar);
+
+    const caja = el("div", { class: "gato-casita" },
+      casa, panel,
+      el("div", { class: "gato-acciones" }, bComer, bJugar),
+      el("p", { class: "gato-pista", text: "✋ Pásale el dedo por encima para acariciarlo" }),
+      el("p", { class: "premio-boton" }, bCambiar));
+
+    pintarBarras();
+    humor();
+    setTimeout(() => decir(saludo(), 4000), 500);
+    const intervalo = setInterval(() => {
+      if (!caja.isConnected) return clearInterval(intervalo);
+      pasarTiempo(g);
+      guardarGato(g);
+      pintarBarras();
+      humor();
+    }, 30000);
+    return caja;
+  }
+
+  function construirMascota(m, alRenombrar) {
+    const caja = el("div", { class: "mascota" });
+    const casita = () => construirCasita(m, () => caja.replaceChildren(cambiar()));
+    const cambiar = () => construirSelectorGato(leerGato(), "Guardar cambios", (nuevo) => {
+      const g = Object.assign(pasarTiempo(leerGato()), nuevo);
+      guardarGato(g);
+      pintarVitrina();
+      if (alRenombrar) alRenombrar(g.nombre);
+      caja.replaceChildren(casita());
+    });
+
+    if (leerGato()) {
+      caja.append(casita());
+      return caja;
+    }
+
+    // Adopción: caja de regalo → elegir aspecto y nombre
+    const regalo = el("button", { class: "gato-regalo", "aria-label": "Abrir el regalo" },
+      el("span", { class: "regalo-miau", text: "miau…" }),
+      el("span", { class: "regalo-cuerpo" }),
+      el("span", { class: "regalo-tapa" }));
+    const pista = el("p", { class: "gato-pista", text: "Toca la caja para abrirla 🎁" });
+    caja.append(regalo, pista);
+    regalo.addEventListener("click", () => {
+      regalo.classList.add("abierto");
+      pista.remove();
+      setTimeout(() => {
+        caja.replaceChildren(
+          el("p", { class: "gato-sorpresa", text: "¡Es un gatito! 🐾" }),
+          construirSelectorGato({ skin: "gris" }, "🐾 Adoptar", (nuevo) => {
+            guardarGato({ ...nuevo, hambre: 80, mimos: 80, juego: 80, adoptado: Date.now() });
+            pintarVitrina();
+            lluviaPetalos();
+            const texto = (m.bienvenida || "¡{nombre} ya está en casa! 🐾").replaceAll("{nombre}", nuevo.nombre);
+            caja.replaceChildren(el("p", { class: "texto gato-bienvenida", text: texto }), casita());
+            caja.scrollIntoView({ behavior: "smooth", block: "start" });
+          }));
+      }, 750);
+    }, { once: true });
+    return caja;
+  }
+
+  function verMascota(m) {
+    const g = leerGato();
+    if (!g) return;
+    const titulo = el("h2", { id: "titulo-sorpresa", text: g.nombre });
+    const f = document.createDocumentFragment();
+    f.append(el("p", { class: "fecha", text: "Tu gatito" }), titulo,
+      construirMascota(m, (nombre) => { titulo.textContent = nombre; }));
+    abrirModal(f);
+  }
+
   // ---------- Rasca y gana ----------
   // Pone una capa plateada encima de "zona" que se quita rascando con el dedo
   function rascable(zona, texto, alTerminar) {
@@ -1144,6 +1605,7 @@
     // Para la música/vídeo al cerrar
     $("#contenido").replaceChildren();
     document.body.style.overflow = "";
+    pintarVitrina();
   }
 
   $("#modal").addEventListener("click", (e) => {

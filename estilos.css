@@ -1248,6 +1248,402 @@ main {
 }
 .contenido .polaroid-mensaje .texto { margin-top: 22px; animation: entrar .5s ease-out; }
 
+/* ---------- Mascota: gatito ---------- */
+
+.gato { display: block; width: 100%; height: auto; overflow: visible; }
+.gato .ojos-felices, .gato .ojos-dormidos, .gato .cejas-tristes, .gato .boca-abierta { display: none; }
+.gato.feliz .ojos-abiertos, .gato.dormido .ojos-abiertos { display: none; }
+.gato.feliz .ojos-felices { display: inline; }
+.gato.dormido .ojos-dormidos { display: inline; }
+.gato.triste:not(.feliz) .cejas-tristes { display: inline; }
+.gato.maullando .boca-abierta, .gato.comiendo .boca-abierta { display: inline; }
+.gato.maullando .boca-cerrada, .gato.comiendo .boca-cerrada { display: none; }
+
+.gato .ojos-abiertos {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: parpadear 4.6s infinite;
+}
+@keyframes parpadear {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(.1); }
+}
+.gato .gato-cola {
+  transform-box: view-box;
+  transform-origin: 136px 170px;
+  animation: menear-cola 2.6s ease-in-out infinite;
+}
+@keyframes menear-cola {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(10deg); }
+}
+.gato .gato-todo {
+  transform-box: view-box;
+  transform-origin: 100px 192px;
+  animation: respirar 3.2s ease-in-out infinite;
+}
+@keyframes respirar { 50% { transform: scale(1.015, .985); } }
+.gato.dormido .gato-todo { animation-duration: 5s; }
+.gato.dormido .gato-cola { animation: none; transform: rotate(-6deg); }
+.gato.comiendo .gato-cabeza {
+  transform-box: view-box;
+  animation: comer .3s ease-in-out infinite alternate;
+}
+@keyframes comer { to { transform: translateY(6px); } }
+.gato-cara { overflow: hidden; }
+.gato-cara .ojos-abiertos, .gato-cara .gato-cola, .gato-cara .gato-todo { animation: none; }
+
+.mascota { margin: 4px 0 16px; }
+
+/* caja de regalo de la adopción */
+.gato-regalo {
+  position: relative;
+  display: block;
+  width: 150px;
+  height: 140px;
+  margin: 26px auto 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  animation: temblar-caja 2.4s ease-in-out infinite;
+}
+@keyframes temblar-caja {
+  0%, 60%, 100% { transform: rotate(0); }
+  64% { transform: rotate(-6deg); }
+  70% { transform: rotate(5deg); }
+  76% { transform: rotate(-4deg); }
+  82% { transform: rotate(2deg); }
+}
+.regalo-cuerpo, .regalo-tapa {
+  position: absolute;
+  border-radius: 6px;
+  background:
+    linear-gradient(90deg, transparent 43%, var(--dorado) 43% 57%, transparent 57%),
+    var(--rojo);
+  box-shadow: inset 0 -6px 0 rgba(0, 0, 0, .12);
+}
+.regalo-cuerpo { left: 10px; right: 10px; bottom: 0; height: 92px; }
+.regalo-cuerpo::before, .regalo-cuerpo::after {
+  content: "";
+  position: absolute;
+  top: 30px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(40, 10, 15, .55);
+  box-shadow: 0 16px 0 rgba(40, 10, 15, .55);
+}
+.regalo-cuerpo::before { left: 20px; }
+.regalo-cuerpo::after { right: 20px; }
+.regalo-tapa {
+  left: 0;
+  right: 0;
+  top: 22px;
+  height: 30px;
+  transition: transform .6s cubic-bezier(.3, 1.4, .5, 1), opacity .6s;
+}
+.regalo-tapa::before {
+  content: "🎀";
+  position: absolute;
+  left: 50%;
+  top: -36px;
+  font-size: 44px;
+  transform: translateX(-50%);
+}
+.gato-regalo.abierto { animation: none; }
+.gato-regalo.abierto .regalo-tapa { transform: translate(60px, -90px) rotate(40deg); opacity: 0; }
+.regalo-miau {
+  position: absolute;
+  right: -30px;
+  top: -6px;
+  font-family: "Caveat", cursive;
+  font-weight: 700;
+  font-size: 1.4rem;
+  color: var(--rojo);
+  animation: miau 2.4s ease-in-out infinite;
+}
+@keyframes miau {
+  0%, 55%, 100% { opacity: 0; transform: translateY(6px); }
+  65%, 90% { opacity: 1; transform: translateY(0); }
+}
+.gato-pista {
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: .92rem;
+  font-weight: 700;
+  color: #8d6b3a;
+}
+.gato-sorpresa {
+  margin: 8px 0 0;
+  text-align: center;
+  font-family: "Caveat", cursive;
+  font-weight: 700;
+  font-size: 2.2rem;
+  color: var(--rojo);
+  animation: entrar .6s cubic-bezier(.2, 1.3, .4, 1) both;
+}
+
+/* elegir aspecto y nombre */
+.gato-paso {
+  margin: 14px 0 8px;
+  text-align: center;
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: #8d6b3a;
+}
+.gato-vista {
+  width: 150px;
+  margin: 0 auto 6px;
+  animation: entrar .5s cubic-bezier(.2, 1.3, .4, 1) both;
+}
+.gato-opciones {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.gato-opcion {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 4px 6px;
+  font: inherit;
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--tinta);
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: rgba(45, 31, 22, .06);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.gato-opcion .gato { width: 46px; }
+.gato-opcion.elegida { border-color: var(--dorado); background: #fff6dc; }
+.gato-input {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--tinta);
+  border: 2px solid rgba(184, 134, 43, .5);
+  border-radius: 12px;
+  background: #fffdf8;
+  outline: none;
+}
+.gato-input:focus { border-color: var(--dorado); }
+.boton:disabled { opacity: .45; cursor: default; }
+.contenido p.gato-bienvenida { margin: 4px 0 14px; animation: entrar .5s ease-out; }
+
+/* su casita */
+.gato-casa {
+  position: relative;
+  height: 290px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: linear-gradient(#f7e6cd 0 66%, #c4874f 66% 67%, #d29a63 67% 100%);
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .06);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.gato-ventana {
+  position: absolute;
+  top: 22px;
+  left: 18px;
+  width: 74px;
+  height: 64px;
+  border: 5px solid #fff;
+  border-radius: 6px;
+  background:
+    linear-gradient(90deg, transparent 47%, #fff 47% 53%, transparent 53%),
+    linear-gradient(transparent 47%, #fff 47% 53%, transparent 53%),
+    linear-gradient(#8fd0f5, #d8f0ff);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .12);
+}
+.gato-casa.noche { background: linear-gradient(#cdbfae 0 66%, #93633a 66% 67%, #a3744a 67% 100%); }
+.gato-casa.noche .gato-ventana {
+  background:
+    linear-gradient(90deg, transparent 47%, #fff 47% 53%, transparent 53%),
+    linear-gradient(transparent 47%, #fff 47% 53%, transparent 53%),
+    radial-gradient(circle at 70% 30%, #fff6c8 0 6px, transparent 7px),
+    linear-gradient(#152448, #2c3f70);
+}
+.gato-alfombra {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  width: 210px;
+  height: 46px;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse, #e85d9e 0 40%, #7b3fa0 41% 52%, #e85d9e 53% 100%);
+  opacity: .85;
+}
+.gato-arbol {
+  position: absolute;
+  right: 14px;
+  bottom: 72px;
+  font-size: 58px;
+  line-height: 1;
+}
+.gato-sitio {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  width: 170px;
+  transform: translateX(-50%);
+  touch-action: none;
+  cursor: grab;
+}
+.gato-sitio.saltar { animation: saltar-gato .5s ease-out; }
+@keyframes saltar-gato {
+  0%, 100% { transform: translate(-50%, 0); }
+  40% { transform: translate(-50%, -34px); }
+}
+.gato-bocadillo {
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  max-width: 80%;
+  padding: 6px 14px;
+  font-family: "Caveat", cursive;
+  font-weight: 700;
+  font-size: 1.4rem;
+  line-height: 1.15;
+  text-align: center;
+  color: var(--tinta);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .15);
+  opacity: 0;
+  transform: translateX(-50%) scale(.6);
+  transition: opacity .25s, transform .25s;
+  pointer-events: none;
+}
+.gato-bocadillo.visible { opacity: 1; transform: translateX(-50%) scale(1); }
+.gato-corazon {
+  position: absolute;
+  z-index: 3;
+  font-size: 22px;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: corazon-sube 1.2s ease-out forwards;
+}
+@keyframes corazon-sube {
+  to { transform: translate(calc(-50% + var(--x)), -90px) scale(1.4); opacity: 0; }
+}
+.gato-zzz { position: absolute; left: calc(50% + 40px); top: 92px; pointer-events: none; }
+.gato-zzz span {
+  position: absolute;
+  font-family: "Caveat", cursive;
+  font-weight: 700;
+  font-size: 1.6rem;
+  color: #5a6aa0;
+  opacity: 0;
+  animation: zzz 3s ease-out infinite;
+}
+.gato-zzz span:nth-child(2) { animation-delay: 1s; }
+.gato-zzz span:nth-child(3) { animation-delay: 2s; }
+@keyframes zzz {
+  0% { opacity: 0; transform: translate(0, 0) scale(.6); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(26px, -60px) scale(1.3); }
+}
+.gato-comedero {
+  position: absolute;
+  left: calc(50% + 62px);
+  bottom: 16px;
+  width: 56px;
+  height: 24px;
+  border-radius: 0 0 28px 28px;
+  background: linear-gradient(#e85d9e, #b83a7a);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .35);
+  animation: entrar .4s ease-out both;
+}
+.gato-comedero span {
+  position: absolute;
+  left: 50%;
+  top: -18px;
+  font-size: 24px;
+  transform: translateX(-50%);
+  transition: opacity .5s;
+}
+.gato-comedero.vacio span { opacity: 0; }
+.gato-ovillo {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 60%;
+  padding: 0;
+  border: 0;
+  font-size: 34px;
+  line-height: 1;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: left .55s cubic-bezier(.3, 1.3, .5, 1), top .55s cubic-bezier(.3, 1.3, .5, 1), transform .55s;
+}
+.gato-ovillo:active { transform: scale(.85) rotate(90deg); }
+.gato-barras { display: grid; gap: 8px; margin: 14px 0 12px; }
+.gato-barra {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  align-items: center;
+  gap: 10px;
+  font-size: .88rem;
+  font-weight: 700;
+}
+.gato-barra b {
+  display: block;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(45, 31, 22, .1);
+}
+.gato-barra i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width .6s ease;
+}
+.gato-barra i.bien { background: linear-gradient(90deg, #5cc489, #2f9e5f); }
+.gato-barra i.regular { background: linear-gradient(90deg, #ffc65c, #f29a2e); }
+.gato-barra i.mal { background: linear-gradient(90deg, #ff7b7b, #d63c4f); }
+.gato-acciones { display: flex; justify-content: center; gap: 10px; }
+.gato-acciones .boton { flex: 1; }
+.gato-cambiar { margin-top: 10px; font-size: .85rem; padding: 8px 14px; }
+
+/* arriba en el calendario */
+.gato-chip { position: relative; background: linear-gradient(135deg, rgba(232, 93, 158, .75), rgba(240, 160, 75, .6)); }
+.premio-chip .gato-cara { width: 32px; height: 32px; }
+.gato-chip.necesita::after {
+  content: "!";
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  font-size: .8rem;
+  font-weight: 900;
+  color: #fff;
+  border-radius: 50%;
+  background: #d63c4f;
+  box-shadow: 0 0 0 2px #0c1a14;
+  animation: latido 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gato *, .gato-regalo, .regalo-miau, .gato-zzz span, .gato-corazon, .gato-chip.necesita::after { animation: none !important; }
+}
+
 /* ---------- Poema ---------- */
 
 .poema {

@@ -352,6 +352,33 @@ const DIAS = {
     },
   },
 
+  19: {
+    emoji: "🐾",
+    titulo: "Alguien te está esperando",
+    texto:
+      "Hoy te ha llegado un regalo un poco especial… y se mueve 👀\n\n" +
+      "Cuídalo mucho, que a partir de hoy es tuyo.",
+    mascota: {
+      // {nombre} se cambia por el nombre que le ponga ella
+      bienvenida:
+        "¡{nombre} ya está en casa! 🐾\n\n" +
+        "A partir de hoy vive arriba en el calendario. Acuérdate de darle de comer, " +
+        "jugar con {nombre} y hacerle muchos mimos… que a lo mejor de vez en cuando " +
+        "te trae algún mensajito mío.",
+      // salen (de uno en uno, por orden) cuando le hace muchos mimos
+      mensajes: [
+        "Tu gordito dice que te quiere muchísimo 💜",
+        "Tu gordito dice que eres la más guapa del mundo",
+        "Tu gordito dice que te echa de menos",
+        "Tu gordito dice que le debes un beso 😘",
+        "Tu gordito dice que hoy lo vas a hacer genial",
+        "Tu gordito dice que le encanta tu risa",
+        "Tu gordito dice que quiere uno de tus abrazos largos",
+        "Tu gordito dice que eres su persona favorita",
+      ],
+    },
+  },
+
   /* ---------- PLANTILLA (copia, pega y cambia el número) ----------
 
   4: {
